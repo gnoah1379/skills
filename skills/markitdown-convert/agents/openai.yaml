@@ -1,0 +1,4 @@
+interface:
+  display_name: "MarkItDown Convert"
+  short_description: "Convert documents to Markdown with MarkItDown"
+  default_prompt: "Use $markitdown-convert to convert these documents into Markdown files."

@@ -1,0 +1,169 @@
+<title>Go test report</title>
+<style>
+/*__CSS__*/
+</style>
+
+<div class="topbar">
+  <div class="topbar-in">
+    <div class="brand"><span class="glyph" id="glyph">·</span><span>Go test report</span></div>
+    <nav class="jump">
+__NAV__
+    </nav>
+    <button type="button" id="theme" class="ghost" title="Switch theme">◐ Auto</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <header class="run">
+    <div class="eyebrow">go test -json</div>
+    <h1 id="title-line">Test report</h1>
+    <div class="subtitle" id="subtitle"></div>
+    <div class="env" id="env"></div>
+  </header>
+
+  <section id="sec-summary">
+    <div class="verdict" id="verdict">
+      <span class="badge" id="v-badge">·</span>
+      <div>
+        <div class="v-title" id="v-title"></div>
+        <div class="v-sub" id="v-sub"></div>
+      </div>
+    </div>
+    <div class="tiles" id="tiles"></div>
+  </section>
+
+  <section id="sec-failures" hidden>
+    <div class="sec-head">
+      <h2>Failures</h2>
+      <span class="hint" id="failures-count"></span>
+      <span class="hint right">Every card carries the reason, the source location and a repro command.</span>
+      <button type="button" id="copy-all-repro" class="ghost">Copy all repro commands</button>
+    </div>
+    <div id="failures-list"></div>
+  </section>
+
+  <section id="sec-flaky" hidden>
+    <div class="sec-head">
+      <h2>Flaky</h2>
+      <span class="hint">Tests that both passed and failed in the same run (needs <code>-count</code> &gt; 1).</span>
+    </div>
+    <div id="flaky-list"></div>
+  </section>
+
+  <section id="sec-skipped" hidden>
+    <div class="sec-head">
+      <h2>Skipped tests</h2>
+      <span class="hint">The reason is the log line right before <code>--- SKIP</code>.</span>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Test</th><th>Package</th><th>Reason</th><th class="num">Elapsed</th></tr></thead>
+        <tbody id="skipped-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="sec-coverage" hidden>
+    <div class="sec-head">
+      <h2>Coverage</h2>
+      <span class="hint" id="coverage-meta"></span>
+    </div>
+    <div class="card bar-list" id="coverage-bars"></div>
+    <div class="tbl-wrap" id="cov-func-wrap" hidden style="margin-top:10px">
+      <table>
+        <thead><tr><th>Functions below 100%</th><th>Location</th><th class="num">Coverage</th></tr></thead>
+        <tbody id="cov-func-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="sec-packages">
+    <div class="sec-head">
+      <h2>Packages</h2>
+      <span class="hint">Click a column header to sort. <code>cached</code> = go test replayed a previous result.</span>
+    </div>
+    <div class="tbl-wrap">
+      <table id="pkg-table">
+        <thead>
+          <tr>
+            <th data-key="name">Package<span class="arrow">▲</span></th>
+            <th data-key="status">Status<span class="arrow">▲</span></th>
+            <th class="num" data-key="top" title="Top-level tests">Top<span class="arrow">▲</span></th>
+            <th class="num" data-key="subtests" title="Sub-tests">Sub<span class="arrow">▲</span></th>
+            <th class="num" data-key="pass">Pass<span class="arrow">▲</span></th>
+            <th class="num" data-key="fail">Fail<span class="arrow">▲</span></th>
+            <th class="num" data-key="flaky">Flaky<span class="arrow">▲</span></th>
+            <th class="num" data-key="skip">Skip<span class="arrow">▲</span></th>
+            <th class="num" data-key="coverage">Cov<span class="arrow">▲</span></th>
+            <th class="num" data-key="elapsed">Elapsed<span class="arrow">▲</span></th>
+          </tr>
+        </thead>
+        <tbody id="pkg-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="sec-timing">
+    <div class="sec-head">
+      <h2>Timing</h2>
+      <span class="hint">Slowest tests (leaf tests only — a parent's elapsed is an aggregate) and duration spread.</span>
+    </div>
+    <div class="card bar-list" id="slowest"></div>
+    <div class="dist" id="dist" style="margin-top:10px"></div>
+  </section>
+
+  <section id="sec-baseline" hidden>
+    <div class="sec-head">
+      <h2>Baseline comparison</h2>
+      <span class="hint" id="baseline-meta"></span>
+    </div>
+    <div class="tiles" id="baseline-groups"></div>
+    <div class="tbl-wrap" id="slower-wrap" hidden style="margin-top:10px">
+      <table>
+        <thead><tr><th>Slower than baseline</th><th class="num">Before</th><th class="num">After</th><th class="num">Factor</th></tr></thead>
+        <tbody id="slower-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="sec-tests">
+    <div class="sec-head">
+      <h2>Tests &amp; output</h2>
+      <span class="hint" id="tree-count"></span>
+      <span class="hint right"><kbd>/</kbd> search · <kbd>f</kbd> failures · <kbd>a</kbd> all · <kbd>e</kbd>/<kbd>c</kbd> expand/collapse · <kbd>t</kbd> theme</span>
+    </div>
+    <div class="controls">
+      <input type="search" id="q" placeholder="Filter by test or package name…" aria-label="Filter tests">
+      <button type="button" id="f-all" aria-pressed="true">All</button>
+      <button type="button" id="f-fail" aria-pressed="false">Failed</button>
+      <button type="button" id="f-flaky" aria-pressed="false">Flaky</button>
+      <button type="button" id="f-skip" aria-pressed="false">Skipped</button>
+      <button type="button" id="f-log" aria-pressed="false">With log</button>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" id="m-raw" aria-pressed="true" title="Verbatim go test output">Full output</button>
+      <button type="button" id="m-log" aria-pressed="false" title="Hide === RUN / --- PASS framing">Log only</button>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" id="expand">Expand all</button>
+      <button type="button" id="collapse">Collapse all</button>
+      <button type="button" id="show-all" hidden>Render all</button>
+    </div>
+    <div class="legend">
+      <span class="lg-frame">go test framing</span>
+      <span class="lg-log">log</span>
+      <span class="lg-loc">file:line</span>
+      <span class="lg-warn">warning</span>
+      <span class="lg-error">error / panic</span>
+    </div>
+    <div class="tree" id="tree"></div>
+  </section>
+
+  <footer>
+    <span>Generated by the <code>golang-test-report</code> skill</span>
+    <span id="footer-meta"></span>
+  </footer>
+</div>
+
+<script type="application/json" id="report-data">/*__DATA__*/</script>
+<script>
+/*__JS__*/
+</script>

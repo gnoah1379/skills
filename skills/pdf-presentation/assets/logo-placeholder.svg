@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="128" viewBox="0 0 340 128" role="img" aria-label="Logo placeholder">
+  <rect width="340" height="128" rx="18" fill="#ffffff"/>
+  <rect x="1" y="1" width="338" height="126" rx="17" fill="none" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="170" y="58" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="36" font-weight="800" fill="#1e3a8a">LOGO</text>
+  <text x="170" y="88" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="600" fill="#64748b">replace with official asset</text>
+</svg>

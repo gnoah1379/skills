@@ -1,0 +1,12 @@
+{
+  "name": "pdf-presentation-skill",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "bootstrap": "node ./scripts/init-slide-deck.mjs",
+    "render": "node ./scripts/render-html-slides-to-pdf.mjs"
+  },
+  "dependencies": {
+    "puppeteer": "^24.9.0"
+  }
+}

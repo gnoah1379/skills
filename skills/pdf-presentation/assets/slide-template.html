@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=1280, initial-scale=1.0" />
+  <title>__TITLE__</title>
+  <style>
+    :root {
+      color-scheme: light;
+    }
+
+    /* Prefer system/local fonts for stable PDF export.
+       If the project has an official font, add a local @font-face from pages/assets/fonts. */
+    /*
+    @font-face {
+      font-family: "Brand Sans";
+      src: url("./assets/fonts/BrandSans-Regular.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    */
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "SF Pro Text", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .slide-container {
+      width: 1280px;
+      height: 720px;
+      position: relative;
+      overflow: hidden;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .slide-container::before {
+      content: "";
+      position: absolute;
+      top: 26px;
+      right: 48px;
+      z-index: 20;
+      width: 170px;
+      height: 64px;
+      background: transparent url("__LOGO_PATH__") center / contain no-repeat;
+    }
+
+    .header {
+      padding: 48px 240px 20px 64px;
+    }
+
+    .eyebrow {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #7c3aed;
+      margin-bottom: 10px;
+      display: inline-block;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 56px;
+      line-height: 1.02;
+      color: #1e3a8a;
+      letter-spacing: -0.04em;
+    }
+
+    .content {
+      flex: 1;
+      padding: 8px 64px 56px;
+      display: grid;
+      grid-template-columns: 1.45fr 0.95fr;
+      gap: 28px;
+    }
+
+    .panel {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 28px;
+    }
+
+    .lead {
+      font-size: 26px;
+      line-height: 1.45;
+      color: #334155;
+      margin: 0 0 24px;
+    }
+
+    .lead strong {
+      color: #7c3aed;
+    }
+
+    .bullet-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 16px;
+    }
+
+    .bullet-item {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      font-size: 20px;
+      line-height: 1.45;
+      color: #475569;
+    }
+
+    .bullet-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      margin-top: 10px;
+      flex-shrink: 0;
+      background: #7c3aed;
+    }
+
+    .side-column {
+      display: grid;
+      gap: 18px;
+      align-content: start;
+    }
+
+    .metric-card {
+      border-left: 6px solid #06b6d4;
+      padding: 22px 22px 22px 24px;
+      border-radius: 16px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+    }
+
+    .metric-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #64748b;
+      margin-bottom: 8px;
+    }
+
+    .metric-value {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.15;
+      color: #1f2937;
+    }
+
+    .metric-note {
+      margin: 10px 0 0;
+      font-size: 16px;
+      line-height: 1.45;
+      color: #64748b;
+    }
+
+    .footer-bar {
+      height: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      margin-top: auto;
+    }
+
+    .footer-bar div:nth-child(1) {
+      background: #1e3a8a;
+    }
+
+    .footer-bar div:nth-child(2) {
+      background: #7c3aed;
+    }
+
+    .footer-bar div:nth-child(3) {
+      background: #06b6d4;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="slide-container">
+    <header class="header">
+      <span class="eyebrow">__SECTION__</span>
+      <h1 class="title">__TITLE__</h1>
+    </header>
+
+    <main class="content">
+      <section class="panel">
+        <p class="lead">
+          Thay nội dung này bằng thông điệp chính của slide. Mỗi slide nên có một ý trung tâm và dùng
+          <strong>câu chữ ngắn, phù hợp trình bày</strong>.
+        </p>
+
+        <ul class="bullet-list">
+          <li class="bullet-item">
+            <span class="bullet-dot"></span>
+            <span>Dùng bullet ngắn thay vì đoạn văn dài.</span>
+          </li>
+          <li class="bullet-item">
+            <span class="bullet-dot"></span>
+            <span>Giữ phân cấp rõ: tiêu đề, ý chính, rồi điểm hỗ trợ.</span>
+          </li>
+          <li class="bullet-item">
+            <span class="bullet-dot"></span>
+            <span>Tránh CSS không an toàn cho print nếu slide cần export PDF sạch.</span>
+          </li>
+        </ul>
+      </section>
+
+      <aside class="side-column">
+        <div class="metric-card">
+          <div class="metric-label">Kích thước</div>
+          <p class="metric-value">1280 x 720</p>
+          <p class="metric-note">Dùng khung cố định và giữ mọi slide cùng kích thước.</p>
+        </div>
+
+        <div class="metric-card" style="border-left-color: #7c3aed;">
+          <div class="metric-label">Render</div>
+          <p class="metric-value">Vector First</p>
+          <p class="metric-note">Chỉ dùng vector PDF để giữ text sắc nét và link click được.</p>
+        </div>
+
+        <div class="metric-card" style="border-left-color: #1e3a8a;">
+          <div class="metric-label">Đặt tên</div>
+          <p class="metric-value">page-01.html</p>
+          <p class="metric-note">Dùng tên zero-padded để thứ tự slide ổn định.</p>
+        </div>
+      </aside>
+    </main>
+
+    <div class="footer-bar">
+      <div></div>
+      <div></div>
+      <div></div>
+    </div>
+  </div>
+</body>
+
+</html>
