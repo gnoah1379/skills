@@ -1,43 +1,6 @@
 {
   "version": 3,
   "skills": {
-    "find-skills": {
-      "source": "vercel-labs/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/vercel-labs/skills.git",
-      "skillPath": "skills/find-skills/SKILL.md",
-      "skillFolderHash": "c2f31172b6f256272305a5e6e7228b258446899f",
-      "installedAt": "2026-02-09T15:56:26.595Z",
-      "updatedAt": "2026-02-09T15:56:26.595Z"
-    },
-    "mermaidjs-v11": {
-      "source": "mrgoonie/claudekit-skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/mrgoonie/claudekit-skills.git",
-      "skillPath": ".claude/skills/mermaidjs-v11/SKILL.md",
-      "skillFolderHash": "329abf3f86e3295c062fc6c5b30b88b3888a3c55",
-      "installedAt": "2026-02-09T16:04:59.581Z",
-      "updatedAt": "2026-02-09T16:04:59.581Z"
-    },
-    "ui-ux-pro-max": {
-      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill.git",
-      "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
-      "skillFolderHash": "986c64ad9b8e196a4a737c01872c2eda790daba1",
-      "pluginName": "ui-ux-pro-max",
-      "installedAt": "2026-03-04T14:41:32.561Z",
-      "updatedAt": "2026-03-04T14:41:32.561Z"
-    },
-    "shadcn": {
-      "source": "shadcn/ui",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/shadcn/ui.git",
-      "skillPath": "skills/shadcn/SKILL.md",
-      "skillFolderHash": "f0f39ab1bf720d40fee4b012e807ce25aff8746b",
-      "installedAt": "2026-03-14T04:21:33.903Z",
-      "updatedAt": "2026-03-14T04:21:33.903Z"
-    },
     "agent-browser": {
       "source": "vercel-labs/agent-browser",
       "sourceType": "github",
@@ -47,34 +10,14 @@
       "installedAt": "2026-04-06T02:09:30.690Z",
       "updatedAt": "2026-04-06T02:09:30.690Z"
     },
-    "dogfood": {
-      "source": "vercel-labs/agent-browser",
+    "diagram-design": {
+      "source": "cathrynlavery/diagram-design",
       "sourceType": "github",
-      "sourceUrl": "https://github.com/vercel-labs/agent-browser.git",
-      "skillPath": "skills/dogfood/SKILL.md",
-      "skillFolderHash": "c818a5daf6e6ef6ec6375705df201499de4e6437",
-      "installedAt": "2026-04-06T02:09:30.692Z",
-      "updatedAt": "2026-04-06T02:09:30.692Z"
-    },
-    "pdf": {
-      "source": "anthropics/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/anthropics/skills.git",
-      "skillPath": "skills/pdf/SKILL.md",
-      "skillFolderHash": "6369f4649de69bd6857c9bc3b058a77206009238",
-      "pluginName": "document-skills",
-      "installedAt": "2026-04-09T07:01:17.708Z",
-      "updatedAt": "2026-04-09T07:01:17.708Z"
-    },
-    "skill-creator": {
-      "source": "anthropics/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/anthropics/skills.git",
-      "skillPath": "skills/skill-creator/SKILL.md",
-      "skillFolderHash": "3cf9a8db32597ba3e24b584a3d696f4e11c7d7b6",
-      "pluginName": "example-skills",
-      "installedAt": "2026-05-08T11:37:24.866Z",
-      "updatedAt": "2026-05-08T11:37:24.866Z"
+      "sourceUrl": "https://github.com/cathrynlavery/diagram-design.git",
+      "skillPath": "skills/diagram-design/SKILL.md",
+      "skillFolderHash": "8ea76af062529d7631b5dc3878e98b3f84031efe",
+      "installedAt": "2026-10-12T07:15:07.874Z",
+      "updatedAt": "2026-10-12T07:15:07.874Z"
     },
     "docx": {
       "source": "anthropics/skills",
@@ -104,41 +47,14 @@
       "installedAt": "2026-06-17T09:40:10.786Z",
       "updatedAt": "2026-06-17T09:40:10.786Z"
     },
-    "computer-use": {
-      "source": "stablyai/orca",
+    "find-skills": {
+      "source": "vercel-labs/skills",
       "sourceType": "github",
-      "sourceUrl": "https://github.com/stablyai/orca.git",
-      "skillPath": "skills/computer-use/SKILL.md",
-      "skillFolderHash": "f0561c41d1f709a953684aef5d5368f8c58d269f",
-      "installedAt": "2026-08-20T11:37:28.979Z",
-      "updatedAt": "2026-09-04T08:05:51.691Z"
-    },
-    "orca-cli": {
-      "source": "stablyai/orca",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/stablyai/orca.git",
-      "skillPath": "skills/orca-cli/SKILL.md",
-      "skillFolderHash": "ee3a35c76f875ea6ebaf68947af13ba6346b13f2",
-      "installedAt": "2026-08-20T11:37:28.983Z",
-      "updatedAt": "2026-08-20T11:37:28.983Z"
-    },
-    "orchestration": {
-      "source": "stablyai/orca",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/stablyai/orca.git",
-      "skillPath": "skills/orchestration/SKILL.md",
-      "skillFolderHash": "4199ec6988801dd491631706cba62631b4bed8fb",
-      "installedAt": "2026-08-20T11:37:28.984Z",
-      "updatedAt": "2026-09-04T08:06:44.062Z"
-    },
-    "herdr": {
-      "source": "herdrdev/herdr",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/herdrdev/herdr.git",
-      "skillPath": "skills/herdr/SKILL.md",
-      "skillFolderHash": "b9dcfddcfa7ce43e2e4cf60e724c519be553f149",
-      "installedAt": "2026-09-09T02:20:29.998Z",
-      "updatedAt": "2026-09-09T02:20:29.998Z"
+      "sourceUrl": "https://github.com/vercel-labs/skills.git",
+      "skillPath": "skills/find-skills/SKILL.md",
+      "skillFolderHash": "76a98a285cb0434f3d39e1a873823556330e398b",
+      "installedAt": "2026-10-12T07:16:18.288Z",
+      "updatedAt": "2026-10-12T07:16:18.288Z"
     },
     "golang-testing": {
       "source": "samber/cc-skills-golang",
@@ -167,14 +83,43 @@
       "installedAt": "2026-09-12T05:50:40.665Z",
       "updatedAt": "2026-09-12T05:50:40.665Z"
     },
-    "diagram-design": {
-      "source": "cathrynlavery/diagram-design",
+    "herdr": {
+      "source": "herdrdev/herdr",
       "sourceType": "github",
-      "sourceUrl": "https://github.com/cathrynlavery/diagram-design.git",
-      "skillPath": "skills/diagram-design/SKILL.md",
-      "skillFolderHash": "60ee9111199b446db81b85e0ba6c2d590f3207d0",
-      "installedAt": "2026-10-08T05:41:31.007Z",
-      "updatedAt": "2026-10-08T05:43:43.390Z"
+      "sourceUrl": "https://github.com/herdrdev/herdr.git",
+      "skillPath": "skills/herdr/SKILL.md",
+      "skillFolderHash": "2be0d86d481d1bb29c62e11ef37b78d27d01b478",
+      "installedAt": "2026-10-14T07:01:49.287Z",
+      "updatedAt": "2026-10-14T07:01:49.287Z"
+    },
+    "mermaidjs-v11": {
+      "source": "mrgoonie/claudekit-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mrgoonie/claudekit-skills.git",
+      "skillPath": ".claude/skills/mermaidjs-v11/SKILL.md",
+      "skillFolderHash": "329abf3f86e3295c062fc6c5b30b88b3888a3c55",
+      "installedAt": "2026-02-09T16:04:59.581Z",
+      "updatedAt": "2026-02-09T16:04:59.581Z"
+    },
+    "pdf": {
+      "source": "anthropics/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/anthropics/skills.git",
+      "skillPath": "skills/pdf/SKILL.md",
+      "skillFolderHash": "6369f4649de69bd6857c9bc3b058a77206009238",
+      "pluginName": "document-skills",
+      "installedAt": "2026-04-09T07:01:17.708Z",
+      "updatedAt": "2026-04-09T07:01:17.708Z"
+    },
+    "skill-creator": {
+      "source": "anthropics/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/anthropics/skills.git",
+      "skillPath": "skills/skill-creator/SKILL.md",
+      "skillFolderHash": "3cf9a8db32597ba3e24b584a3d696f4e11c7d7b6",
+      "pluginName": "example-skills",
+      "installedAt": "2026-05-08T11:37:24.866Z",
+      "updatedAt": "2026-05-08T11:37:24.866Z"
     }
   },
   "dismissed": {
@@ -182,6 +127,7 @@
   },
   "lastSelectedAgents": [
     "amp",
+    "claude-code",
     "cline",
     "codex",
     "cursor",

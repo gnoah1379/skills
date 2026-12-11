@@ -1,1 +1,10 @@
 .DS_Store
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+.env
+.env.*
+# Managed by Claude Code, not part of this repo
+skills/synced/
+skills/.trash/
