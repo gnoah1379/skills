@@ -1,4 +1,0 @@
-interface:
-  display_name: "Generate Handoff Conversation"
-  short_description: "Tạo bản bàn giao hội thoại cho AI Agent"
-  default_prompt: "Use $generate-handoff-converstation to create a self-contained handoff so another AI agent can continue this work."
