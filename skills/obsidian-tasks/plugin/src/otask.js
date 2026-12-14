@@ -469,15 +469,54 @@ const oneLine = (s) => strip(pystr(truthy(s) ? s : "").replace(WS_RUN_RE, " "));
 
 // ----------------------------------------------------------------------------- markdown sections
 
+const FENCE_RE = /^ {0,3}(`{3,}|~{3,})/;
+
+/** Offsets of the "## " section headings of a task body, skipping fenced code blocks. */
+function sectionHeads(body) {
+  const heads = [];
+  let fence = null;
+  let pos = 0;
+  for (const l of body.split("\n")) {
+    const f = l.match(FENCE_RE);
+    if (fence) {
+      if (f && f[1][0] === fence[0] && f[1].length >= fence.length) fence = null;
+    } else if (f) {
+      fence = f[1];
+    } else if (l.startsWith("## ")) {
+      heads.push({ at: pos, end: pos + l.length, title: l.slice(3).replace(/[ \t]+$/, "") });
+    }
+    pos += l.length + 1;
+  }
+  return heads;
+}
+
 function findSection(body, name) {
-  const re = new RegExp(`(?<![^\\n])## ${escapeRe(name)}[ \\t]*(?![^\\n])`);
-  const m = re.exec(body);
-  if (!m) return null;
-  const start = m.index + m[0].length;
-  const n = /(?<![^\n])## /g;
-  n.lastIndex = start;
-  const nm = n.exec(body);
-  return [start, nm ? nm.index : body.length];
+  const heads = sectionHeads(body);
+  const i = heads.findIndex((h) => h.title === name);
+  if (i < 0) return null;
+  return [heads[i].end, i + 1 < heads.length ? heads[i + 1].at : body.length];
+}
+
+/**
+ * Markdown written into a section (description, notes, handoff context): shift its headings so
+ * the highest is level 3, keeping their relative levels, so "# x" / "## x" cannot end the section.
+ */
+function nestHeadings(text) {
+  text = pystr(text || "");
+  const lines = text.split("\n");
+  let fence = null;
+  const isHead = [];
+  let min = 7;
+  lines.forEach((l, i) => {
+    const f = l.match(FENCE_RE);
+    if (fence) { if (f && f[1][0] === fence[0] && f[1].length >= fence.length) fence = null; return; }
+    if (f) { fence = f[1]; return; }
+    const m = l.match(/^(#{1,6})(?=[ \t]|$)/);
+    if (m) { isHead[i] = m[1].length; min = Math.min(min, m[1].length); }
+  });
+  if (min >= 3) return text;
+  const shift = 3 - min;
+  return lines.map((l, i) => isHead[i] ? "#".repeat(Math.min(6, isHead[i] + shift)) + l.slice(isHead[i]) : l).join("\n");
 }
 
 function getSection(body, name) {
@@ -1093,14 +1132,31 @@ function claim(t, agent, force) {
   return msgs;
 }
 
+/** Is this open handoff addressed to `who`? "any" means any agent except the one who handed off. */
+function handoffFor(st, t, who) {
+  const to = t.get("handoff_to");
+  if (to === who) return true;
+  return to === "any" && !st.isHuman(who) && t.get("handoff_from") !== who;
+}
+
 function unmetDeps(t, tmap) {
   return t.deps.filter((d) => !tmap.has(d) || !CLOSED.has(tmap.get(d).status));
 }
 
 function newBody(tid, title, desc, acs) {
   const ac = acs.map((a) => `- [ ] ${oneLine(a)}`).join("\n");
-  return `# ${tid} · ${title}\n\n## Description\n\n${strip(desc || "")}\n\n` +
+  return `# ${tid} · ${title}\n\n## Description\n\n${strip(nestHeadings(desc))}\n\n` +
     `## Acceptance criteria\n\n${ac}\n\n## Handoff\n\n## Notes\n\n## Log\n`;
+}
+
+function checkKindAssignee(st, agentTask, who) {
+  if (agentTask && st.isHuman(who)) {
+    die(`${who} is a person, but --for agent makes this an agent task; drop --for, or use --for human`);
+  }
+  if (!agentTask && !st.isHuman(who)) {
+    die(`${who} is not a person (not you or one of \`humans\` in the config), but --for human makes this your own task; ` +
+        "drop --for, use --for agent, or add them with `otask init --human NAME`");
+  }
 }
 
 function strictLabels(cfg) {
@@ -2036,6 +2092,7 @@ function cmdAdd(st, a, cfg, ctx) {
   for (const d of [...deps, ...(a.parent ? [normId(a.parent)] : [])]) if (!tmap.has(d)) die(`no such task ${d}`);
   let assignee = null;
   if (a.assignee) assignee = a.assignee === "me" ? a.agent : normName(a.assignee);
+  if (a.for_ && assignee) checkKindAssignee(st, a.for_ === "agent", assignee);
   let agentTask;
   if (a.for_) agentTask = a.for_ === "agent";
   else if (assignee) agentTask = !st.isHuman(assignee);
@@ -2150,9 +2207,14 @@ function cmdUpdate(st, a, cfg, ctx) {
   }
   if (a.assignee !== null && a.assignee !== undefined) {
     const who = ["none", ""].includes(a.assignee) ? "" : (a.assignee === "me" ? agent : normName(a.assignee));
+    if (who && a.for_) checkKindAssignee(st, a.for_ === "agent", who);
     if (who !== t.assignee) {
       changes.push(`assignee ${t.assignee || "—"} → ${who || "—"}`);
       t.fm.assignee = who;
+      if (who && !a.for_) {           // like handoff: the kind follows who does the work
+        const km = t.setKind(!st.isHuman(who));
+        if (km) changes.push(km);
+      }
       if (truthy(t.get("claimed_by")) && t.get("claimed_by") !== who) {
         delete t.fm.claimed_by;
         delete t.fm.claimed_at;
@@ -2204,7 +2266,7 @@ function cmdUpdate(st, a, cfg, ctx) {
     changes.push(`depends on → ${ds.join(", ") || "—"}`);
   }
   if (a.desc !== null && a.desc !== undefined) {
-    t.body = setSection(t.body, "Description", readInput(a.desc, ctx) || "");
+    t.body = setSection(t.body, "Description", nestHeadings(readInput(a.desc, ctx) || ""));
     changes.push("description updated");
   }
   for (const ac of a.add_ac || []) {
@@ -2315,7 +2377,7 @@ function cmdDone(st, a, cfg, ctx) {
     if (m) msgs.push(m);
     if (a.note) {
       const note = readInput(a.note, ctx);
-      t.body = appendSection(t.body, "Notes", `### ${stamp()} · ${a.agent} · ${target === "done" ? "resolution" : "cancelled"}\n\n${strip(note)}`);
+      t.body = appendSection(t.body, "Notes", `### ${stamp()} · ${a.agent} · ${target === "done" ? "resolution" : "cancelled"}\n\n${strip(nestHeadings(note))}`);
       msgs.push(`note: ${cpSlice(oneLine(note), 0, 120)}`);
     }
     if (msgs.length) t.log(a.agent, msgs.join("; "));
@@ -2371,7 +2433,7 @@ function cmdLog(st, a, cfg, ctx) {
   const t = st.get(a.id);
   const msg = readInput(a.message, ctx);
   if (a.cmd === "note" || strip(msg).includes("\n")) {
-    t.body = appendSection(t.body, "Notes", `### ${stamp()} · ${a.agent}\n\n${strip(msg)}`);
+    t.body = appendSection(t.body, "Notes", `### ${stamp()} · ${a.agent}\n\n${strip(nestHeadings(msg))}`);
     t.log(a.agent, "note: " + cpSlice(oneLine(msg), 0, 140));
   } else {
     t.log(a.agent, msg);
@@ -2390,7 +2452,7 @@ function cmdHandoff(st, a, cfg, ctx) {
   if (a.blocker) lines.push("", "**Blockers / open questions:**", ...a.blocker.map((x) => `- ${oneLine(x)}`));
   const files = splitCsv(a.files);
   if (files.length) lines.push("", "**Files / refs:** " + files.map((f) => `\`${f}\``).join(", "));
-  if (a.context) lines.push("", "**Context:**", "", strip(readInput(a.context, ctx)));
+  if (a.context) lines.push("", "**Context:**", "", strip(nestHeadings(readInput(a.context, ctx))));
   t.body = appendSection(t.body, "Handoff", lines.join("\n"));
   t.fm.handoff_from = a.agent;
   t.fm.handoff_to = to;
@@ -2425,7 +2487,7 @@ function pickNext(st, agent, key) {
       }
     }
   };
-  add("handoff", tasks.filter((t) => [agent, "any"].includes(t.get("handoff_to"))));
+  add("handoff", tasks.filter((t) => handoffFor(st, t, agent)));
   add("resume", tasks.filter((t) => t.status === "in-progress" && t.get("claimed_by") === agent));
   add("todo", tasks.filter((t) => t.status === "todo" && t.type !== "epic" && t.kind === want &&
     ["", agent].includes(t.assignee) && [null, "", agent].includes(t.get("claimed_by")) && !unmetDeps(t, tmap).length));
@@ -2462,7 +2524,7 @@ function cmdBrief(st, a, cfg, ctx) {
   const want = human ? "human" : "agent";
   const tasks = st.allTasks().filter((t) => !t.archived && (!key || t.key === key));
   const tmap = st.taskMap();
-  const inbox = tasks.filter((t) => t.isOpen && [agent, "any"].includes(t.get("handoff_to")));
+  const inbox = tasks.filter((t) => t.isOpen && handoffFor(st, t, agent));
   const mine = tasks.filter((t) => t.status === "in-progress" && (t.get("claimed_by") === agent || t.assignee === agent));
   // the user reviews everything (incl. agent output); agents only see their own kind
   const review = tasks.filter((t) => t.status === "review" && (human || t.kind === want));
@@ -2470,6 +2532,9 @@ function cmdBrief(st, a, cfg, ctx) {
     (t.status === "blocked" || (unmetDeps(t, tmap).length && t.status === "todo")));
   const nxt = pickNext(st, agent, key).filter(([r]) => r === "todo").map(([, t]) => t).slice(0, a.n);
   const others = tasks.filter((t) => t.status === "in-progress" && !mine.includes(t) && (human || t.kind === "agent"));
+  const worker = (t) => pystr(t.get("claimed_by") || t.assignee || "");
+  const agentsAtWork = human ? others.filter((t) => worker(t) ? !st.isHuman(worker(t)) : t.kind === "agent") : [];
+  const peopleAtWork = human ? others.filter((t) => !agentsAtWork.includes(t)) : others;
   if (a.json) {
     outJson(ctx, { agent, project: key, inbox: inbox.map((t) => Object.assign(t.toDict(), { handoff: t.lastHandoff() })),
       in_progress_mine: mine.map((t) => t.toDict()), in_progress_others: others.map((t) => t.toDict()),
@@ -2479,7 +2544,7 @@ function cmdBrief(st, a, cfg, ctx) {
   }
   ctx.print(`== otask brief · ${KIND_ICON[want]} ${agent} (${want} tasks)` + (key ? ` · project ${key}` : " · all projects") + " ==");
   const sec = [["📥 Handoffs to you", inbox], ["▶ Your in-progress", mine], ["⏭ Next up", nxt],
-    ["🟣 Waiting for review", review], ["⛔ Blocked", blocked], [human ? "🤖 Agents at work" : "👥 Others in progress", others]];
+    ["🟣 Waiting for review", review], ["⛔ Blocked", blocked], ["🤖 Agents at work", agentsAtWork], ["👥 Others in progress", peopleAtWork]];
   for (const [title, ts] of sec) {
     if (!ts.length) continue;
     ctx.print(`\n${title} (${ts.length})`);
@@ -2488,7 +2553,7 @@ function cmdBrief(st, a, cfg, ctx) {
       if (title.startsWith("📥") && t.lastHandoff()) {
         for (const l of splitlines(t.lastHandoff()).slice(1, 12)) if (strip(l)) ctx.print("      " + l);
       }
-      if (title.startsWith("👥") && truthy(t.get("claimed_by"))) {
+      if ((title.startsWith("👥") || title.startsWith("🤖")) && truthy(t.get("claimed_by"))) {
         ctx.print(`      claimed by ${pystr(t.get("claimed_by"))} · updated ${ago(t.get("updated"))}`);
       }
     }

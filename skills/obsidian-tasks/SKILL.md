@@ -25,7 +25,9 @@ Cùng một hệ thống chứa hai loại task, phân biệt bằng tag **`#age
 - Khi tạo task, chọn rõ bằng `--for agent|human`. Nếu bỏ trống, script đoán theo người được giao (giao cho người dùng thì là `human`, giao cho tên khác thì là `agent`); nếu chưa giao cho ai thì đoán theo người tạo.
   - Người dùng nhờ "ghi lại việc tôi cần làm" → `--for human`.
   - Việc agent phát hiện, hoặc người dùng giao cho agent làm → `--for agent`.
-- Đổi loại: `otask update ID --for agent|human`. Handoff cho người dùng thì task thành `human`; handoff cho agent thì gắn lại `#agent`.
+- Đổi loại: `otask update ID --for agent|human`. Loại task đi theo người làm: giao (`update -a`) hoặc handoff cho người dùng thì task thành `human`, cho agent thì gắn lại `#agent`.
+- `--for` phải khớp với `-a`: `--for human` mà giao cho agent (hay ngược lại) sẽ bị từ chối. Lưu ý `-a me` là chính người đang chạy lệnh (`--as`), nên agent không dùng `--for human -a me`.
+- Viết mô tả, ghi chú, context bằng markdown thoải mái: heading `#`/`##` tự được hạ cấp để không phá các mục của task.
 - Agent **không** tự nhận việc của người dùng. `next`, `brief` và `start` của agent chỉ xét task `#agent`; `start` lên task `human` sẽ bị từ chối. Muốn làm thay thì phải hỏi người dùng trước, rồi `update --for agent`.
 - Danh tính người dùng là `user` trong config. Các tên khác được coi là người (không phải agent) thì khai báo trong `humans: [...]`. Chạy `--as <tên người dùng>` để xem góc nhìn của họ: việc của họ, việc agent chờ họ review, và việc agent đang làm.
 
@@ -59,7 +61,7 @@ Quy tắc cứng:
        --blocker "câu hỏi còn mở" --files src/a.py,docs/b.md \
        --context @/path/notes.md        # tuỳ chọn: markdown dài, '-' để đọc stdin
      ```
-     Bỏ `--to` thì bất kỳ agent nào cũng nhận được (`any`). Handoff sẽ nhả claim, gán lại người nhận và chuyển `in-progress` về `todo`.
+     Bỏ `--to` thì bất kỳ agent nào khác cũng nhận được (`any`: không hiện cho người, cũng không hiện lại cho chính agent gửi). Handoff sẽ nhả claim, gán lại người nhận và chuyển `in-progress` về `todo`.
    - Bị chặn: `otask move ID --to blocked -m "lý do"`.
 
 ## Lệnh
