@@ -1,7 +1,7 @@
-/* otask: task tracking for people and AI agents, inside Obsidian.
+/* obsidian-tasks: task tracking for people and AI agents, inside Obsidian.
  *
  * The engine (src/otask.js) is bundled into this plugin and also built as dist/otask.js, the CLI
- * agents run (`otask ...`). Both use the same code, so task IDs, the vault lock shared with agents,
+ * agents run (`obsidian-tasks ...`). Both use the same code, so task IDs, the vault lock shared with agents,
  * defaults and the task log are the same whoever adds a task.
  * styles.css colours the "… · Board" kanban views and trims the "… · Summary" tables.
  *
@@ -28,29 +28,29 @@ const STATUSES = ["todo", "in-progress", "review", "blocked"];
 class OtaskPlugin extends Plugin {
   async onload() {
     this.settings = Object.assign({}, DEFAULTS, await this.loadData());
-    this.addRibbonIcon("list-plus", "otask: new task", () => this.openNewTask());
+    this.addRibbonIcon("list-plus", "obsidian-tasks: new task", () => this.openNewTask());
     this.addCommand({ id: "new-task", name: "New task", callback: () => this.openNewTask() });
     this.addCommand({
       id: "sync",
-      name: "Record edits made in Obsidian (otask sync)",
+      name: "Record edits made in Obsidian (obsidian-tasks sync)",
       callback: async () => {
         try {
           await this.run(["sync"]);
-          new Notice("otask: synced");
+          new Notice("obsidian-tasks: synced");
         } catch (e) {
-          new Notice("otask: " + e.message, 10000);
+          new Notice("obsidian-tasks: " + e.message, 10000);
         }
       },
     });
     this.addSettingTab(new OtaskSettingTab(this.app, this));
   }
 
-  /** Path of the CLI shipped next to this plugin (what the `otask` command runs). */
+  /** Path of the CLI shipped next to this plugin (what the `obsidian-tasks` command runs). */
   cliPath() {
     return path.join(this.app.vault.adapter.getBasePath(), this.manifest.dir, "otask.js");
   }
 
-  /** Run an otask command in-process; resolves with its stdout, rejects with its error message. */
+  /** Run an obsidian-tasks command in-process; resolves with its stdout, rejects with its error message. */
   async run(args) {
     const s = this.settings;
     const env = Object.assign({}, process.env);
@@ -60,7 +60,7 @@ class OtaskPlugin extends Plugin {
       env, cwd: this.app.vault.adapter.getBasePath(),
       out: (x) => { out += x; }, err: (x) => { err += x; },
     });
-    if (code !== 0) throw new Error((err || out || `exit ${code}`).trim().replace(/^otask: /, ""));
+    if (code !== 0) throw new Error((err || out || `exit ${code}`).trim().replace(/^obsidian-tasks: /, ""));
     return out;
   }
 
@@ -80,12 +80,12 @@ class OtaskPlugin extends Plugin {
     try {
       [projects, labels] = await Promise.all([this.runJson(["project", "list"]), this.runJson(["label", "list"])]);
     } catch (e) {
-      new Notice("otask: " + e.message, 10000);
+      new Notice("obsidian-tasks: " + e.message, 10000);
       return;
     }
     projects = projects.filter((p) => !["done", "archived"].includes(p.status));
     if (!projects.length) {
-      new Notice("otask: no active project yet. Create one with: otask project add KEY \"Name\"", 10000);
+      new Notice("obsidian-tasks: no active project yet. Create one with: obsidian-tasks project add KEY \"Name\"", 10000);
       return;
     }
     const keys = projects.map((p) => p.key);
@@ -104,7 +104,7 @@ class OtaskPlugin extends Plugin {
     const t = await this.runJson(args);
     this.settings.lastProject = v.project;
     await this.saveData(this.settings);
-    new Notice(`otask: created ${t.id} · ${t.title}`);
+    new Notice(`obsidian-tasks: created ${t.id} · ${t.title}`);
     if (this.settings.openAfterCreate && t.path) {
       const vaultPath = this.app.vault.adapter.getBasePath ? this.app.vault.adapter.getBasePath() : "";
       const rel = t.path.replace(/\\/g, "/").replace(vaultPath.replace(/\\/g, "/") + "/", "");
@@ -203,7 +203,7 @@ class NewTaskModal extends Modal {
   async submit() {
     if (this.busy) return;
     if (!this.v.title.trim()) {
-      new Notice("otask: the title is required");
+      new Notice("obsidian-tasks: the title is required");
       return;
     }
     this.busy = true;
@@ -212,7 +212,7 @@ class NewTaskModal extends Modal {
       await this.plugin.create(Object.assign({}, this.v, { title: this.v.title.trim() }));
       this.close();
     } catch (e) {
-      new Notice("otask: " + e.message, 10000);
+      new Notice("obsidian-tasks: " + e.message, 10000);
       this.submitBtn.setDisabled(false).setButtonText("Create");
       this.busy = false;
     }
@@ -234,20 +234,20 @@ class OtaskSettingTab extends PluginSettingTab {
     const s = this.plugin.settings;
     const save = () => this.plugin.saveData(s);
     containerEl.empty();
-    containerEl.createEl("p", { text: "Filled in by setup (otask init). Agents use the same engine: the `otask` command runs " + this.plugin.cliPath() });
+    containerEl.createEl("p", { text: "Filled in by setup (obsidian-tasks init). Agents use the same engine: the `obsidian-tasks` command runs " + this.plugin.cliPath() });
     new Setting(containerEl).setName("Config file").setDesc("OTASK_CONFIG; empty = the default config (~/.config/otask/config.yaml)")
       .addText((t) => t.setValue(s.config).onChange((x) => { s.config = x.trim(); save(); }));
     new Setting(containerEl).setName("Your name").setDesc("recorded as the creator of tasks you add here; empty = `user` in the config")
       .addText((t) => t.setValue(s.user).onChange((x) => { s.user = x.trim(); save(); }));
     new Setting(containerEl).setName("Open the task after creating it")
       .addToggle((t) => t.setValue(s.openAfterCreate).onChange((x) => { s.openAfterCreate = x; save(); }));
-    new Setting(containerEl).setName("Check").setDesc("run `otask env`")
+    new Setting(containerEl).setName("Check").setDesc("run `obsidian-tasks env`")
       .addButton((b) => b.setButtonText("Run").onClick(async () => {
         try {
           const out = await this.plugin.run(["env"]);
           new Notice(out.trim(), 15000);
         } catch (e) {
-          new Notice("otask: " + e.message, 15000);
+          new Notice("obsidian-tasks: " + e.message, 15000);
         }
       }));
   }

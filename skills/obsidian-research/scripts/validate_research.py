@@ -7,6 +7,7 @@ Checks every note under <vault>/Research:
   - `topics` entries link to existing topic notes
   - topic `prefix` is unique; report file name starts with "<prefix of first topic> - "
   - breadcrumb line `↑ [[Research]]` present
+  - mermaid flowcharts use the colour classes (warning only)
   - every wikilink / embed resolves to a file in the vault (and heading anchors exist)
 
 Usage: validate_research.py [--vault PATH] [--quiet]
@@ -152,6 +153,10 @@ def main():
                     errors.append(f"{rel}: topics → [[{target}]] is not a note in Research/Topics/")
         if "↑ [[Research]]" not in body:
             warnings.append(f"{rel}: missing breadcrumb line '↑ [[Research]] · [[<Topic>]]'")
+        for i, block in enumerate(re.findall(r"```mermaid\n(.*?)```", body, flags=re.S)):
+            first = block.strip().splitlines()[0] if block.strip() else ""
+            if re.match(r"(flowchart|graph)\b", first) and "classDef" not in block:
+                warnings.append(f"{rel}: mermaid #{i} has no colour classes (see Quy ước Research, mục 8)")
         if set(p.stem) & BAD_NAME_CHARS:
             errors.append(f"{rel}: file name contains a forbidden character")
 

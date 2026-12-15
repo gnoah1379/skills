@@ -1,11 +1,11 @@
 ---
-name: obsidian-deep-research
-description: "Nghiên cứu sâu một chủ đề (web, paper, repo, tài liệu người dùng đưa) rồi lưu kết quả vào khu vực Research của vault Obsidian theo đúng quy ước: topic note (MOC), source note cho từng nguồn có ghi mức độ đã đọc, concept note dùng lại được, report phân tích hoặc so sánh; cuối cùng kiểm tra bằng script. Dùng khi người dùng nói 'research/nghiên cứu ... và lưu vào obsidian', 'tìm hiểu X rồi ghi vào vault', 'bổ sung nghiên cứu cho topic Y', 'so sánh A với B rồi lưu lại', hoặc đưa tài liệu, link để phân tích và lưu trữ lâu dài. Không dùng cho câu hỏi nhanh chỉ cần trả lời trong chat, cho task hoặc todo (dùng obsidian-tasks), hay khi người dùng muốn file Word, PDF, slide."
+name: obsidian-research
+description: "Nghiên cứu, kiểm chứng hoặc so sánh khi Obsidian còn thiếu bằng chứng. Tìm và đọc nguồn chính rồi cập nhật Research/ bằng topic, source, concept và report tùy phạm vi. Dùng cho câu hỏi cần nghiên cứu thêm và lưu kết quả để tái sử dụng."
 argument-hint: "<chủ đề hoặc câu hỏi nghiên cứu> [đường dẫn file / URL tham khảo] [--depth quick|standard|deep]"
-allowed-tools: Read, Write, Edit, Glob, Grep, WebSearch, Agent, Bash(python3 -I ~/.claude/skills/obsidian-deep-research/scripts/validate_research.py:*)
+allowed-tools: Read, Write, Edit, Glob, Grep, WebSearch, Agent, Bash(python3 -I ~/.agents/skills/obsidian-research/scripts/validate_research.py:*)
 ---
 
-# obsidian-deep-research: nghiên cứu sâu và lưu vào Obsidian
+# obsidian-research: nghiên cứu sâu và lưu vào Obsidian
 
 Đầu vào: `$ARGUMENTS`
 
@@ -13,18 +13,14 @@ Mục tiêu: một nghiên cứu **đúng sự thật, có nguồn rõ ràng, tr
 
 ## 0. Chuẩn bị (bắt buộc)
 
-1. **Tìm vault:** đọc `~/.config/obsidian/obsidian.json` và lấy vault có `"open": true`. Hiện tại là `/home/hoang.nguyen17/Documents/obsidian/Obsidian`.
-2. **Đọc quy ước:** `Read <vault>/Research/Quy ước Research.md`. Đây là **nguồn chuẩn duy nhất** về cấu trúc, properties, đặt tên. Nếu quy ước trong file khác với skill này thì **theo file**.
-3. **Kiểm tra cái đã có**, để cập nhật thay vì tạo trùng:
-   - `Glob <vault>/Research/**/*.md` và đối chiếu tên với chủ đề.
-   - `Grep` từ khóa và alias trong `Research/` (cả property `aliases`, `summary`).
-   - Có topic phù hợp: thêm vào topic đó. Có concept, source trùng: cập nhật note cũ.
-4. **Đọc trọn mọi tài liệu người dùng đưa** trước khi tìm kiếm. Tài liệu đó định hướng câu hỏi nghiên cứu.
+1. Dùng [obsidian-discovery](../obsidian-discovery/SKILL.md) để chọn vault và đọc các note liên quan. Nếu nội dung hiện có đã đủ và còn phù hợp, dùng lại và dẫn note. Nếu còn thiếu, xác định phần cần kiểm chứng rồi bổ sung vào topic, concept hoặc source note hiện có.
+2. Đọc `<vault>/Research/Quy ước Research.md` và các template liên quan trước khi ghi. Dùng quy ước và template của vault để giữ cấu trúc và properties nhất quán.
+3. Đọc tài liệu người dùng đưa trước khi tìm nguồn bổ sung.
 
 ## 1. Xác định phạm vi
 
 - Viết 3–5 **câu hỏi nghiên cứu** cụ thể. Chúng sẽ thành mục *Câu hỏi nghiên cứu* của topic.
-- Chọn độ sâu (mặc định `standard`):
+- Chọn độ sâu theo phần còn thiếu (mặc định `standard`). Dùng bảng làm mốc và dừng khi đủ bằng chứng:
 
 | Depth | Nguồn đọc thực chất | Note tạo ra |
 |---|---|---|
@@ -62,20 +58,21 @@ Lấy template từ `<vault>/Templates/Research - {Topic|Report|Concept|Source}.
 
 Quy tắc nội dung:
 - **Tiếng Việt**, giữ thuật ngữ kỹ thuật tiếng Anh. Câu ngắn, bảng cho so sánh, mermaid cho quy trình hoặc kiến trúc.
+- **Diagram Mermaid phải có màu** theo bảng màu ngữ nghĩa ở mục 8 của file quy ước (`input`, `spec`, `impl`, `test`, `check`, `artifact`, `gate`, `ok`, `fail`, `warn`, `tool`). Chỉ dán các `classDef` thực sự dùng; subgraph tô nền nhạt cùng tông; sequence diagram dùng `%%{init}%%` và `rect`.
 - Mọi note mở đầu bằng breadcrumb `↑ [[Research]] · [[<Topic>]]`. Dòng này cũng là cách view *Trong topic này* tìm thấy note.
 - Mọi số liệu và khẳng định quan trọng phải **truy được về một source note**. Không bịa tác giả, ngày, con số. Không rõ thì để trống property và nói "chưa xác minh".
 - Phân biệt rõ ba thứ: điều nguồn nói, suy luận của mình, đề xuất.
 - File người dùng đưa (local): copy nguyên văn vào `Sources/` dạng `internal-doc`, thêm frontmatter. File nhị phân (PDF, ảnh) để trong `Research/Attachments/` và tạo source note trỏ tới.
 - Nghiên cứu liên quan tới dự án hoặc tài liệu của người dùng: viết thêm report **áp dụng** (so sánh, đề xuất, kế hoạch thử), vì đây thường là phần giá trị nhất.
-- Không sửa gì ngoài `Research/` và `Templates/`. Không động vào `Tasks/` (do otask quản lý). Không commit: vault có obsidian-git tự backup.
+- Không sửa gì ngoài `Research/` và `Templates/`. Không động vào `Tasks/` (do obsidian-tasks quản lý). Không commit: vault có obsidian-git tự backup.
 
 ## 4. Kiểm tra (bắt buộc)
 
 ```bash
-python3 -I ~/.claude/skills/obsidian-deep-research/scripts/validate_research.py
+python3 -I ~/.agents/skills/obsidian-research/scripts/validate_research.py --vault "<vault>"
 ```
 
-Script kiểm tra: frontmatter đúng schema, note nằm đúng thư mục theo `type`, `topics` trỏ tới topic có thật, `prefix` không trùng, tên report có đúng tiền tố, breadcrumb, wikilink và heading anchor không gãy. Sửa đến khi **0 error**. Warning `read=via-search/partial` là bình thường, nhưng phải nhắc người dùng.
+Script kiểm tra: frontmatter đúng schema, note nằm đúng thư mục theo `type`, `topics` trỏ tới topic có thật, `prefix` không trùng, tên report có đúng tiền tố, flowchart đã có màu, breadcrumb, wikilink và heading anchor không gãy. Sửa đến khi **0 error**. Warning `read=via-search/partial` là bình thường, nhưng phải nhắc người dùng.
 
 Khi đổi tên hoặc chuyển note: cập nhật mọi wikilink tới note đó (`Grep "[[Tên cũ"` trong vault), rồi chạy lại script.
 
