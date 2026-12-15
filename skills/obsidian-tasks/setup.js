@@ -1,14 +1,14 @@
 #!/usr/bin/env node
-/* Install or update otask on this machine (Windows, macOS, Linux). Needs Node.js >= 18, nothing else.
+/* Install or update obsidian-tasks on this machine (Windows, macOS, Linux). Needs Node.js >= 18.
 
     node setup.js --list-vaults            # show Obsidian vaults found here, change nothing
     node setup.js --vault PATH [options]   # install / update
 
-otask is an Obsidian plugin; this skill's plugin/ is its source (a Node project) and plugin/dist/
+obsidian-tasks is an Obsidian plugin; plugin/ is its source (a Node project) and plugin/dist/
 the built plugin, committed so installing needs only Node. Setup
-  1. runs `otask init` from plugin/dist/: copies the plugin into <vault>/.obsidian/plugins/otask/
+  1. runs `obsidian-tasks init` from plugin/dist/: copies the plugin into <vault>/.obsidian/plugins/otask/
      and turns it on, creates the task folder and the config;
-  2. puts an `otask` command on PATH that runs the vault's copy (<plugin>/otask.js), the CLI agents use;
+  2. installs `obsidian-tasks` and the compatibility alias `otask` for the vault's CLI (<plugin>/otask.js);
   3. runs a health check.
 Re-run it after updating the skill to update the vault's plugin. It never deletes tasks and keeps
 the existing config unless an option overrides it. After changing the plugin's source, rebuild
@@ -41,8 +41,8 @@ options:
   --agent NAME     default agent name for CLI calls on this machine (default claude)
   --user NAME      your name: owner of your own tasks and of edits made in Obsidian (default: login name)
   --human NAME     another person (not an agent) who can own tasks; repeatable
-  --bin DIR        where to put the otask command (default ~/.local/bin)
-  --force-link     replace an existing otask command that is not ours
+  --bin DIR        where to put the obsidian-tasks command (default ~/.local/bin)
+  --force-link     replace existing launchers at the requested paths
   --add-to-path    Windows: append --bin to the user PATH
   --list-vaults    only list vaults, change nothing`;
 
@@ -92,7 +92,7 @@ function installCommand(engine, binDir, force, addToPath) {
   fs.mkdirSync(binDir, { recursive: true });
   const write = (p, body, mode) => {
     if ((fs.existsSync(p) || isLink(p)) && !force && !isOurs(p)) {
-      console.log(`⚠ ${p} exists and is not otask's launcher; leaving it (use --force-link to replace).\n` +
+      console.log(`⚠ ${p} exists and is not an obsidian-tasks launcher; leaving it (use --force-link to replace).\n` +
                   `  You can always run: node "${engine}" ...`);
       return;
     }
@@ -101,14 +101,16 @@ function installCommand(engine, binDir, force, addToPath) {
     console.log(`wrote ${p}`);
   };
   // A launcher (not a symlink) so the command works even where `node` is not on PATH (nvm, GUI shells).
-  if (IS_WIN) {
-    write(path.join(binDir, "otask.cmd"), `@echo off\r\nrem ${MARK}\r\n"${NODE}" "${engine}" %*\r\n`);
-    const n = NODE.replace(/\\/g, "/"), e = engine.replace(/\\/g, "/");
-    write(path.join(binDir, "otask"), `#!/bin/sh\n# ${MARK}\nexec "${n}" "${e}" "$@"\n`);   // Git Bash
-  } else {
-    write(path.join(binDir, "otask"),
-      `#!/bin/sh\n# ${MARK}\n# Runs the otask CLI shipped in the vault's Obsidian plugin.\n` +
-      `if [ -x "${NODE}" ]; then exec "${NODE}" "${engine}" "$@"; fi\nexec node "${engine}" "$@"\n`, 0o755);
+  for (const command of ["obsidian-tasks", "otask"]) {
+    if (IS_WIN) {
+      write(path.join(binDir, `${command}.cmd`), `@echo off\r\nrem ${MARK}\r\n"${NODE}" "${engine}" %*\r\n`);
+      const n = NODE.replace(/\\/g, "/"), e = engine.replace(/\\/g, "/");
+      write(path.join(binDir, command), `#!/bin/sh\n# ${MARK}\nexec "${n}" "${e}" "$@"\n`); // Git Bash
+    } else {
+      write(path.join(binDir, command),
+        `#!/bin/sh\n# ${MARK}\n# Runs the CLI shipped in the vault's Obsidian plugin.\n` +
+        `if [ -x "${NODE}" ]; then exec "${NODE}" "${engine}" "$@"; fi\nexec node "${engine}" "$@"\n`, 0o755);
+    }
   }
   const onPath = (process.env.PATH || "").split(path.delimiter).filter(Boolean)
     .some((p) => path.resolve(p.replace(/^~/, os.homedir())) === path.resolve(binDir));
@@ -136,7 +138,7 @@ function main() {
 
   step("1/4 Node.js");
   const major = Number(process.versions.node.split(".")[0]);
-  if (major < 18) fail(`Node.js ${process.versions.node} is too old: otask needs 18 or newer (https://nodejs.org)`);
+  if (major < 18) fail(`Node.js ${process.versions.node} is too old: obsidian-tasks needs 18 or newer (https://nodejs.org)`);
   console.log(`node ${process.version} (${NODE})`);
   if (!fs.existsSync(SRC)) fail(`missing ${SRC}: the plugin is not built. Run: cd "${path.join(HERE, "plugin")}" && npm install && npm run build`);
 
@@ -145,7 +147,7 @@ function main() {
     process.exit(otask(SRC, ["vaults"]).status || 0);
   }
 
-  step("2/4 Install the otask plugin and the task folder in the vault (otask init)");
+  step("2/4 Install the obsidian-tasks plugin and the task folder in the vault");
   const init = ["init"];
   for (const [flag, val] of [["--vault", a.vault], ["--root", a.root], ["--agent-default", a.agent], ["--user", a.user]]) {
     if (val) init.push(flag, val);
@@ -168,26 +170,26 @@ function main() {
     fail(`the plugin was not installed into ${info.plugin_dir}. Is ${info.vault} an Obsidian vault (has .obsidian/)?`);
   }
 
-  step("3/4 otask command");
+  step("3/4 obsidian-tasks command");
   installCommand(engine, path.resolve(a.bin.replace(/^~/, os.homedir())), a.forceLink, a.addToPath);
 
   step("4/4 Check");
   otask(engine, ["env"]);
   console.log(`
 Done. Next steps:
-  • In Obsidian: Settings → Community plugins → make sure community plugins are on and "otask" is
+  • In Obsidian: Settings → Community plugins → make sure community plugins are on and "obsidian-tasks" is
     enabled (if Obsidian was open during setup, toggle it off/on or restart Obsidian).
   • Open the dashboard printed above (Tasks/Dashboard by default).
-  • Add a task in Obsidian: ➕ ribbon icon, or Command palette → "otask: New task".
-  • Create a project:  otask project add KEY "Name" -d "description" --repo <path-to-repo>
-  • Inside that repo:  otask project link KEY
-  • Your own task:     otask add "Call the vendor" -p KEY --for human
-    Task for agents:   otask add "Write unit tests" -p KEY --for agent   (tagged #agent)
-  • Your view:         otask brief --as <your name>
+  • Add a task in Obsidian: ➕ ribbon icon, or Command palette → "obsidian-tasks: New task".
+  • Create a project:  obsidian-tasks project add KEY "Name" -d "description" --repo <path-to-repo>
+  • Inside that repo:  obsidian-tasks project link KEY
+  • Your own task:     obsidian-tasks add "Call the vendor" -p KEY --for human
+    Task for agents:   obsidian-tasks add "Write unit tests" -p KEY --for agent   (tagged #agent)
+  • Your view:         obsidian-tasks brief --as <your name>
   • Everything in Obsidian is a Base view: adding, editing or dragging tasks updates it live.
-    \`otask sync\` records timestamps/logs for edits made in Obsidian (any otask command does it too).
+    \`obsidian-tasks sync\` records timestamps/logs for edits made in Obsidian (any obsidian-tasks command does it too).
   • Other agents (Codex, …) use the same CLI with OTASK_AGENT=<name> or --as <name>.
-  • If \`otask\` is not found yet: node "${engine}" <command>
+  • If \`obsidian-tasks\` is not found yet: node "${engine}" <command>
   • After updating the skill, run this setup again to update the vault's plugin.
   Guide: ${path.join(HERE, "README.md")}`);
 }

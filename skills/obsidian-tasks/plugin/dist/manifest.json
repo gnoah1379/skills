@@ -1,9 +1,9 @@
 {
   "id": "otask",
-  "name": "otask",
+  "name": "obsidian-tasks",
   "version": "0.1.0",
   "minAppVersion": "1.9.0",
-  "description": "Create tasks for the otask tracker from inside Obsidian (runs the otask CLI, so IDs, locking and logs stay in one place).",
+  "description": "Create tasks for the obsidian-tasks tracker from inside Obsidian (runs the obsidian-tasks CLI, so IDs, locking and logs stay in one place).",
   "author": "obsidian-tasks skill",
   "isDesktopOnly": true
 }

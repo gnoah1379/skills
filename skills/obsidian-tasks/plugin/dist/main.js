@@ -10922,7 +10922,7 @@ var require_otask = __commonJS({
     var { startOfToday } = require_startOfToday();
     var { differenceInSeconds } = require_differenceInSeconds();
     var VERSION = require_package().version;
-    var DOC = "otask: an Obsidian-backed task tracker (a Jira-like layer) for humans and AI agents.\n\nEvery read and write of the task vault goes through this script. Project and task notes are the data; every view (boards, tables, overviews, dashboards) is an Obsidian Base over them, so views stay current without regenerating anything. Run `otask --help` or `otask <command> --help`.";
+    var DOC = "obsidian-tasks: an Obsidian-backed task tracker (a Jira-like layer) for humans and AI agents.\n\nEvery read and write of the task vault goes through this script. Project and task notes are the data; every view (boards, tables, overviews, dashboards) is an Obsidian Base over them, so views stay current without regenerating anything. Run `obsidian-tasks --help` or `obsidian-tasks <command> --help`.";
     var STATUSES2 = ["todo", "in-progress", "review", "blocked", "done", "cancelled"];
     var CLOSED = /* @__PURE__ */ new Set(["done", "cancelled"]);
     var STATUS_ALIASES = {
@@ -11733,7 +11733,7 @@ ${AUTO_END}`;
     }
     var Store = class {
       constructor(cfg, ctx) {
-        if (!truthy(cfg.vault)) die("no vault configured: run `otask init --vault <path>`");
+        if (!truthy(cfg.vault)) die("no vault configured: run `obsidian-tasks init --vault <path>`");
         this.ctx = ctx;
         this.cfg = cfg;
         this.vault = resolvePath(expanduser(pystr(cfg.vault), ctx), ctx);
@@ -11825,7 +11825,7 @@ ${AUTO_END}`;
         writeIfChanged(path3.join(this.meta, name), pyJson(data, { indent: 1, ensureAscii: false, sortKeys: true }) + "\n");
       }
       requireInit() {
-        if (!isDir(this.projectsDir)) die(`task vault not initialised at ${this.root}: run \`otask init\``);
+        if (!isDir(this.projectsDir)) die(`task vault not initialised at ${this.root}: run \`obsidian-tasks init\``);
       }
       // projects
       projects() {
@@ -11885,7 +11885,7 @@ ${AUTO_END}`;
                 [fm, body] = splitFm(readText(p));
               } catch (e) {
                 if (!(e instanceof OtaskError)) throw e;
-                this.ctx.eprint(`otask: warning: ${p}: ${e.message}`);
+                this.ctx.eprint(`obsidian-tasks: warning: ${p}: ${e.message}`);
                 continue;
               }
               tasks.push(new Task(p, fm, body, archived));
@@ -12048,7 +12048,7 @@ ${ac}
         die(`${who} is a person, but --for agent makes this an agent task; drop --for, or use --for human`);
       }
       if (!agentTask && !st.isHuman(who)) {
-        die(`${who} is not a person (not you or one of \`humans\` in the config), but --for human makes this your own task; drop --for, use --for agent, or add them with \`otask init --human NAME\``);
+        die(`${who} is not a person (not you or one of \`humans\` in the config), but --for human makes this your own task; drop --for, use --for agent, or add them with \`obsidian-tasks init --human NAME\``);
       }
     }
     function strictLabels(cfg) {
@@ -12058,7 +12058,7 @@ ${ac}
       const known = st.labels();
       const missing = labels.filter((l) => !known.has(l));
       if (missing.length && !create && strictLabels(st.cfg)) {
-        die(`unknown label(s): ${missing.join(", ")}. Known: ${[...known.keys()].join(", ") || "(none)"}. Create with \`otask label add <name> --desc ...\` or pass --create-labels`);
+        die(`unknown label(s): ${missing.join(", ")}. Known: ${[...known.keys()].join(", ") || "(none)"}. Create with \`obsidian-tasks label add <name> --desc ...\` or pass --create-labels`);
       }
       for (const l of missing) makeLabel(st, l, "", null, agent);
       return missing;
@@ -12091,7 +12091,7 @@ ${ac}
       const projs = [...st.projects().keys()];
       if (projs.length === 1) return projs[0];
       if (required) {
-        die(`which project? pass -p KEY (or run \`otask project link KEY\` in the repo). Known: ${projs.join(", ") || "(none: `otask project add KEY Name`)"}`);
+        die(`which project? pass -p KEY (or run \`obsidian-tasks project link KEY\` in the repo). Known: ${projs.join(", ") || "(none: `obsidian-tasks project add KEY Name`)"}`);
       }
       return null;
     }
@@ -12801,10 +12801,10 @@ ${ac}
       ctx.print(`node     ${process.version}`);
       const script = cliScript();
       ctx.print(`script   ${script ? resolvePath(script, ctx) : "(not found: inside Obsidian, or not built)"}`);
-      const w = which("otask", ctx);
+      const w = which("obsidian-tasks", ctx) || which("otask", ctx);
       ctx.print(`on PATH  ${w || "no (run: node setup.js)"}`);
       const cp = configPath(ctx);
-      ctx.print(`config   ${cp}${exists(abs(cp, ctx)) ? "" : " (missing: run otask init)"}`);
+      ctx.print(`config   ${cp}${exists(abs(cp, ctx)) ? "" : " (missing: run obsidian-tasks init)"}`);
       if (!truthy(cfg.vault)) {
         ctx.print("vault    not configured");
         return false;
@@ -12815,11 +12815,11 @@ ${ac}
       if (typeof humans === "string") humans = Array.from(humans);
       ctx.print(`people   you: ${pystr(cfg.user)}` + (truthy(cfg.humans) ? ` · humans: ${(humans || []).map(pystr).join(", ")}` : "") + ` · default agent: ${pystr(cfg.agent)}`);
       if ([null, void 0, "", "user"].includes(cfg.user)) {
-        ctx.print("⚠ your name is not set: otask init --user NAME (your 👤 tasks and Dashboard → My tasks use it)");
+        ctx.print("⚠ your name is not set: obsidian-tasks init --user NAME (your 👤 tasks and Dashboard → My tasks use it)");
         ok = false;
       }
       if (!isDir(st.projectsDir)) {
-        ctx.print("✗ task folder not initialised: run otask init");
+        ctx.print("✗ task folder not initialised: run obsidian-tasks init");
         ok = false;
       }
       for (const wmsg of obsidianChecks(st.vault, ctx)) {
@@ -12853,7 +12853,7 @@ ${ac}
           newcfg.user = getuser(ctx);
         } catch (e) {
         }
-        const msg = `user not given: using your login name '${pystr(newcfg.user)}' (change: otask init --user NAME)`;
+        const msg = `user not given: using your login name '${pystr(newcfg.user)}' (change: obsidian-tasks init --user NAME)`;
         notes.push(msg);
         if (!a.json) ctx.print("  " + msg);
       }
@@ -12888,7 +12888,7 @@ ${ac}
         });
         return false;
       }
-      ctx.print(`✔ otask ready: vault ${st.vault}, root ${st.rootname}/ (config ${cp})`);
+      ctx.print(`✔ obsidian-tasks ready: vault ${st.vault}, root ${st.rootname}/ (config ${cp})`);
       ctx.print(`  you: ${pystr(newcfg.user)} (👤 tasks) · default agent: ${pystr(newcfg.agent)} (🤖 tasks, tag #${AGENT_TAG})` + (humans.length ? ` · other people: ${humans.join(", ")}` : ""));
       ctx.print(`  dashboard: ${st.dashboard()}`);
       if (plugin) ctx.print(`  plugin: ${plugin} (Obsidian plugin '${PLUGIN_ID}'; enable it in Settings → Community plugins if it is off)`);
@@ -12938,7 +12938,7 @@ ${ac}
           for (const r of rows) {
             ctx.print(`${ljust(r.key, 10)} ${ljust(r.status, 9)} open ${ljust(r.open, 4)} done ${ljust(r.done, 4)} ${pystr(r.name)}` + (truthy(r.description) ? ` · ${pystr(r.description)}` : ""));
           }
-          if (!rows.length) ctx.print('(no projects: `otask project add KEY "Name"`)');
+          if (!rows.length) ctx.print('(no projects: `obsidian-tasks project add KEY "Name"`)');
         }
         return false;
       }
@@ -12977,7 +12977,7 @@ ${ac}
         ctx.print(`✔ ${f} → ${key} (commands run below this folder default to -p ${key})`);
         return false;
       }
-      die("usage: otask project {add,list,show,set,link}");
+      die("usage: obsidian-tasks project {add,list,show,set,link}");
     }
     function cmdLabel(st, a, cfg, ctx) {
       if (a.lcmd === "add") {
@@ -13006,7 +13006,7 @@ ${ac}
         if (a.json) outJson(ctx, rows);
         else {
           for (const r of rows) ctx.print(`${ljust(r.label, 24)} open ${ljust(r.open, 4)} total ${ljust(r.total, 4)} ${pystr(r.description)}`);
-          if (!rows.length) ctx.print("(no labels: `otask label add NAME --desc ...`)");
+          if (!rows.length) ctx.print("(no labels: `obsidian-tasks label add NAME --desc ...`)");
         }
         return false;
       }
@@ -13014,7 +13014,7 @@ ${ac}
         const old = normLabel(a.name);
         const nw = a.lcmd === "rename" ? normLabel(a.new) : null;
         const labs = st.labels();
-        if (!labs.has(old) && !st.allTasks().some((t) => t.labels.includes(old))) die(`no label ${reprStr(old)}; see \`otask label list\``);
+        if (!labs.has(old) && !st.allTasks().some((t) => t.labels.includes(old))) die(`no label ${reprStr(old)}; see \`obsidian-tasks label list\``);
         if (nw && labs.has(nw)) die(`label ${nw} already exists`);
         let n = 0;
         for (const t of st.allTasks()) {
@@ -13035,7 +13035,7 @@ ${ac}
         ctx.print(`✔ label ${old} ${nw ? "renamed to " + nw : "removed"} (${n} tasks updated)`);
         return true;
       }
-      die("usage: otask label {add,list,rename,rm}");
+      die("usage: obsidian-tasks label {add,list,rename,rm}");
     }
     function cmdAdd(st, a, cfg, ctx) {
       const key = resolveProject(st, a.project);
@@ -13271,7 +13271,7 @@ ${ac}
       const t = st.get(a.id);
       const tmap = st.taskMap();
       if (!t.isAgent && !st.isHuman(a.agent) && !a.force) {
-        die(`${t.id} is the user's own task (no #${AGENT_TAG} tag). Ask the user first; then \`otask update ${t.id} --for agent\` or pass --force`);
+        die(`${t.id} is the user's own task (no #${AGENT_TAG} tag). Ask the user first; then \`obsidian-tasks update ${t.id} --for agent\` or pass --force`);
       }
       const msgs = claim(t, a.agent, a.force);
       if (a.cmd === "start") {
@@ -13332,7 +13332,7 @@ ${strip(nestHeadings(note))}`);
         t.save();
         ctx.print(`✔ ${t.id} · ${t.title}: ` + msgs.join("; "));
         if (openAc.length && target === "done" && !a.check_all) {
-          ctx.print(`  ⚠ ${openAc.length} acceptance criteria still unchecked (otask check ${t.id} N, or --check-all)`);
+          ctx.print(`  ⚠ ${openAc.length} acceptance criteria still unchecked (obsidian-tasks check ${t.id} N, or --check-all)`);
         }
       }
       return true;
@@ -13488,7 +13488,7 @@ ${strip(nestHeadings(msg))}`);
         });
         return false;
       }
-      ctx.print(`== otask brief · ${KIND_ICON[want]} ${agent} (${want} tasks)` + (key ? ` · project ${key}` : " · all projects") + " ==");
+      ctx.print(`== obsidian-tasks brief · ${KIND_ICON[want]} ${agent} (${want} tasks)` + (key ? ` · project ${key}` : " · all projects") + " ==");
       const sec = [
         ["📥 Handoffs to you", inbox],
         ["▶ Your in-progress", mine],
@@ -13512,7 +13512,7 @@ ${title} (${ts.length})`);
           }
         }
       }
-      if (!sec.some(([, ts]) => ts.length)) ctx.print("\nNo open work. Create tasks with `otask add`.");
+      if (!sec.some(([, ts]) => ts.length)) ctx.print("\nNo open work. Create tasks with `obsidian-tasks add`.");
       ctx.print(`
 dashboard: ${st.dashboard()}`);
       return false;
@@ -13653,7 +13653,7 @@ ${t.body}`.toLowerCase();
         }
         const unknown = sortedStrs([...new Set(tasks.flatMap((t) => t.labels))].filter((l) => !labels.has(l)));
         if (unknown.length && strictLabels(cfg)) {
-          ctx.print("! not registering unknown labels (strict_labels): add them with `otask label add NAME` or remove them from the tasks: " + unknown.join(", "));
+          ctx.print("! not registering unknown labels (strict_labels): add them with `obsidian-tasks label add NAME` or remove them from the tasks: " + unknown.join(", "));
         } else {
           for (const l of unknown) {
             makeLabel(st, l, "", null, "otask");
@@ -13885,7 +13885,7 @@ ${t.body}`.toLowerCase();
       return opt;
     }
     function buildProgram(ctx, state) {
-      const program2 = new Command2("otask");
+      const program2 = new Command2("obsidian-tasks");
       program2.description(DOC).exitOverride().configureOutput({ writeOut: (s) => ctx.out(s), writeErr: (s) => ctx.err(s) }).showHelpAfterError("(add --help for usage)").enablePositionalOptions();
       const add = (parent, spec, top, parentSpec) => {
         const c = parent.command(spec.name).description(spec.help || "");
@@ -13990,7 +13990,7 @@ ${t.body}`.toLowerCase();
         a = parseArgs([...argv].map(String), ctx);
       } catch (e) {
         if (e instanceof CommanderError2) return e.exitCode === 0 ? 0 : 2;
-        ctx.err(`otask: internal error: ${e && e.stack || e}
+        ctx.err(`obsidian-tasks: internal error: ${e && e.stack || e}
 `);
         return 1;
       }
@@ -14012,12 +14012,12 @@ ${t.body}`.toLowerCase();
         return 0;
       } catch (e) {
         if (e instanceof OtaskError) {
-          ctx.err(`otask: ${e.message}
+          ctx.err(`obsidian-tasks: ${e.message}
 `);
           return 1;
         }
         if (e && e.code === "EPIPE") return 0;
-        ctx.err(`otask: internal error: ${e && e.stack || e}
+        ctx.err(`obsidian-tasks: internal error: ${e && e.stack || e}
 `);
         return 1;
       }
@@ -14045,27 +14045,27 @@ var STATUSES = ["todo", "in-progress", "review", "blocked"];
 var OtaskPlugin = class extends Plugin {
   async onload() {
     this.settings = Object.assign({}, DEFAULTS, await this.loadData());
-    this.addRibbonIcon("list-plus", "otask: new task", () => this.openNewTask());
+    this.addRibbonIcon("list-plus", "obsidian-tasks: new task", () => this.openNewTask());
     this.addCommand({ id: "new-task", name: "New task", callback: () => this.openNewTask() });
     this.addCommand({
       id: "sync",
-      name: "Record edits made in Obsidian (otask sync)",
+      name: "Record edits made in Obsidian (obsidian-tasks sync)",
       callback: async () => {
         try {
           await this.run(["sync"]);
-          new Notice("otask: synced");
+          new Notice("obsidian-tasks: synced");
         } catch (e) {
-          new Notice("otask: " + e.message, 1e4);
+          new Notice("obsidian-tasks: " + e.message, 1e4);
         }
       }
     });
     this.addSettingTab(new OtaskSettingTab(this.app, this));
   }
-  /** Path of the CLI shipped next to this plugin (what the `otask` command runs). */
+  /** Path of the CLI shipped next to this plugin (what the `obsidian-tasks` command runs). */
   cliPath() {
     return path2.join(this.app.vault.adapter.getBasePath(), this.manifest.dir, "otask.js");
   }
-  /** Run an otask command in-process; resolves with its stdout, rejects with its error message. */
+  /** Run an obsidian-tasks command in-process; resolves with its stdout, rejects with its error message. */
   async run(args) {
     const s = this.settings;
     const env = Object.assign({}, process.env);
@@ -14081,7 +14081,7 @@ var OtaskPlugin = class extends Plugin {
         err += x;
       }
     });
-    if (code !== 0) throw new Error((err || out || `exit ${code}`).trim().replace(/^otask: /, ""));
+    if (code !== 0) throw new Error((err || out || `exit ${code}`).trim().replace(/^obsidian-tasks: /, ""));
     return out;
   }
   async runJson(args) {
@@ -14098,12 +14098,12 @@ var OtaskPlugin = class extends Plugin {
     try {
       [projects, labels] = await Promise.all([this.runJson(["project", "list"]), this.runJson(["label", "list"])]);
     } catch (e) {
-      new Notice("otask: " + e.message, 1e4);
+      new Notice("obsidian-tasks: " + e.message, 1e4);
       return;
     }
     projects = projects.filter((p) => !["done", "archived"].includes(p.status));
     if (!projects.length) {
-      new Notice('otask: no active project yet. Create one with: otask project add KEY "Name"', 1e4);
+      new Notice('obsidian-tasks: no active project yet. Create one with: obsidian-tasks project add KEY "Name"', 1e4);
       return;
     }
     const keys = projects.map((p) => p.key);
@@ -14121,7 +14121,7 @@ var OtaskPlugin = class extends Plugin {
     const t = await this.runJson(args);
     this.settings.lastProject = v.project;
     await this.saveData(this.settings);
-    new Notice(`otask: created ${t.id} · ${t.title}`);
+    new Notice(`obsidian-tasks: created ${t.id} · ${t.title}`);
     if (this.settings.openAfterCreate && t.path) {
       const vaultPath = this.app.vault.adapter.getBasePath ? this.app.vault.adapter.getBasePath() : "";
       const rel = t.path.replace(/\\/g, "/").replace(vaultPath.replace(/\\/g, "/") + "/", "");
@@ -14248,7 +14248,7 @@ var NewTaskModal = class extends Modal {
   async submit() {
     if (this.busy) return;
     if (!this.v.title.trim()) {
-      new Notice("otask: the title is required");
+      new Notice("obsidian-tasks: the title is required");
       return;
     }
     this.busy = true;
@@ -14257,7 +14257,7 @@ var NewTaskModal = class extends Modal {
       await this.plugin.create(Object.assign({}, this.v, { title: this.v.title.trim() }));
       this.close();
     } catch (e) {
-      new Notice("otask: " + e.message, 1e4);
+      new Notice("obsidian-tasks: " + e.message, 1e4);
       this.submitBtn.setDisabled(false).setButtonText("Create");
       this.busy = false;
     }
@@ -14276,7 +14276,7 @@ var OtaskSettingTab = class extends PluginSettingTab {
     const s = this.plugin.settings;
     const save = () => this.plugin.saveData(s);
     containerEl.empty();
-    containerEl.createEl("p", { text: "Filled in by setup (otask init). Agents use the same engine: the `otask` command runs " + this.plugin.cliPath() });
+    containerEl.createEl("p", { text: "Filled in by setup (obsidian-tasks init). Agents use the same engine: the `obsidian-tasks` command runs " + this.plugin.cliPath() });
     new Setting(containerEl).setName("Config file").setDesc("OTASK_CONFIG; empty = the default config (~/.config/otask/config.yaml)").addText((t) => t.setValue(s.config).onChange((x) => {
       s.config = x.trim();
       save();
@@ -14289,12 +14289,12 @@ var OtaskSettingTab = class extends PluginSettingTab {
       s.openAfterCreate = x;
       save();
     }));
-    new Setting(containerEl).setName("Check").setDesc("run `otask env`").addButton((b) => b.setButtonText("Run").onClick(async () => {
+    new Setting(containerEl).setName("Check").setDesc("run `obsidian-tasks env`").addButton((b) => b.setButtonText("Run").onClick(async () => {
       try {
         const out = await this.plugin.run(["env"]);
         new Notice(out.trim(), 15e3);
       } catch (e) {
-        new Notice("otask: " + e.message, 15e3);
+        new Notice("obsidian-tasks: " + e.message, 15e3);
       }
     }));
   }
